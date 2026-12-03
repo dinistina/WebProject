@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Новости спортивного сообщества Narxoz SportHub">
+  <link rel="icon" href="data:,">
+  <title>Новости — Narxoz SportHub</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/news.css">
+
+  <!-- Midterm 2: сценарии (data.js должен идти раньше news.js) -->
+  <script src="js/common.js" defer></script>
+  <script src="js/news-data.js" defer></script>
+  <script src="js/news.js" defer></script>
+</head>
+<body>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="container header-inner">
+
+      <a href="index.html" class="logo">
+        <span class="logo-mark">N</span>
+        Narxoz SportHub
+      </a>
+
+      <input type="checkbox" id="burger" class="burger-checkbox">
+      <label for="burger" class="burger" aria-label="Открыть меню">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <nav class="nav" aria-label="Главное меню">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Главная</a></li>
+          <li><a href="sections.html" class="nav-link">Секции</a></li>
+          <li><a href="schedule.html" class="nav-link">Расписание</a></li>
+          <li><a href="news.html" class="nav-link active" aria-current="page">Новости</a></li>
+        </ul>
+        <div class="nav-extra">
+          <button type="button" class="theme-btn" aria-label="Сменить тему">🌙</button>
+          <a href="profile.html" class="button">Профиль</a>
+        </div>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="theme-btn" aria-label="Сменить тему">🌙</button>
+        <a href="profile.html" class="button">Профиль</a>
+      </div>
+
+    </div>
+  </header>
+
+  <main>
+    <section class="news-intro container" aria-labelledby="page-title">
+      <p class="section-label">NARXOZ SPORT HUB</p>
+      <h1 id="page-title">Новости</h1>
+      <p class="intro-text">Анонсы, результаты и достижения спортивного сообщества Narxoz.</p>
+    </section>
+
+    <section class="news-feed container" aria-labelledby="feed-title">
+      <div class="section-heading">
+        <h2 id="feed-title">Последние публикации</h2>
+        <a class="view-all" href="#all-news">Все</a>
+      </div>
+
+      <nav class="category-list" aria-label="Категории новостей">
+        <button type="button" class="category active" data-category="all" aria-pressed="true">Все</button>
+        <button type="button" class="category" data-category="news" aria-pressed="false">Новости</button>
+        <button type="button" class="category" data-category="events" aria-pressed="false">Мероприятия</button>
+        <button type="button" class="category" data-category="results" aria-pressed="false">Результаты</button>
+        <button type="button" class="category" data-category="honor" aria-pressed="false">Доска почёта</button>
+      </nav>
+
+      <div class="news-tools">
+        <div class="tool">
+          <label for="news-search">Поиск по новостям</label>
+          <input type="search" id="news-search" name="search" placeholder="Например: турнир" autocomplete="off">
+        </div>
+        <div class="tool">
+          <label for="news-sort">Сортировка</label>
+          <select id="news-sort" name="sort">
+            <option value="date-desc">Сначала новые</option>
+            <option value="date-asc">Сначала старые</option>
+            <option value="views-desc">Больше просмотров</option>
+            <option value="views-asc">Меньше просмотров</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="news-count" id="news-count" aria-live="polite"></p>
+
+      <!-- Карточки создаёт js/news.js из массива в js/data.js -->
+      <div class="article-list" id="all-news"></div>
+
+      <p class="news-empty" id="news-empty" hidden></p>
+    </section>
+
+    <section class="community-section container" aria-labelledby="community-title">
+      <div class="community-about">
+        <p class="section-label">СПОРТИВНОЕ СООБЩЕСТВО</p>
+        <h2 id="community-title">Не пропускайте важные события</h2>
+        <p>Следите за расписанием, записывайтесь на секции и поддерживайте сборные Narxoz.</p>
+        <a class="main-link" href="schedule.html">Открыть расписание →</a>
+      </div>
+      <div class="community-points">
+        <p><b>01</b><span><strong>Секции</strong><small>Запись на тренировки онлайн</small></span></p>
+        <p><b>02</b><span><strong>Турниры</strong><small>Анонсы и результаты матчей</small></span></p>
+        <p><b>03</b><span><strong>Достижения</strong><small>Истории спортсменов Narxoz</small></span></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Футер -->
+  <footer class="footer">
+    <div class="container footer-inner">
+
+      <div class="footer-col">
+        <a href="index.html" class="logo">
+          <span class="logo-mark">N</span>
+          Narxoz SportHub
+        </a>
+        <p class="footer-desc">Спорт, энергия и достижения университетского сообщества Narxoz.</p>
+      </div>
+
+      <nav class="footer-col" aria-label="Навигация в подвале">
+        <h2 class="footer-heading">Навигация</h2>
+        <ul class="footer-links">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="sections.html">Секции</a></li>
+          <li><a href="schedule.html">Расписание</a></li>
+          <li><a href="news.html">Новости</a></li>
+          <li><a href="profile.html">Профиль</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <h2 class="footer-heading">Контакты</h2>
+        <address class="footer-contacts">
+          <p>г. Алматы, ул. Жандосова, 55</p>
+          <p><a href="mailto:sport@narxoz.kz">sport@narxoz.kz</a></p>
+          <p><a href="tel:+77273771888">+7 (727) 377-18-88</a></p>
+        </address>
+      </div>
+
+      <div class="footer-col">
+        <h2 class="footer-heading">Соцсети</h2>
+        <ul class="footer-links">
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">Telegram</a></li>
+          <li><a href="#">YouTube</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; <time datetime="2026">2026</time> Narxoz SportHub. Все права защищены.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
