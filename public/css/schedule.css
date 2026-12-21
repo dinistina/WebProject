@@ -202,6 +202,16 @@ button.filter-btn {
   cursor: pointer;
 }
 
+/* Подсветка текущего дня недели */
+.schedule-table th.is-today {
+  background-color: var(--color-primary);
+  color: var(--text-on-dark);
+}
+
+.schedule-table td.is-today {
+  background-color: var(--color-primary-light);
+  border-color: var(--color-primary);
+}
 /* Класс для скрытия неактивной таблицы */
 .is-hidden {
   display: none;
