@@ -72,7 +72,7 @@
 
           <ul class="profile-stats">
             <li class="profile-stat">
-              <strong class="profile-stat-number">3</strong>
+              <strong class="profile-stat-number" id="active-count">0</strong>
               <span class="profile-stat-label">активные записи</span>
             </li>
             <li class="profile-stat">
@@ -168,35 +168,11 @@
         <article class="panel">
           <div class="panel-head">
             <h2 class="panel-title">Мои записи</h2>
-            <span class="panel-count">3</span>
+            <span class="panel-count" id="booking-count">0</span>
           </div>
 
-          <ul class="booking-list">
-            <li class="booking">
-              <p class="booking-time"><strong>18:00</strong> Пн, Ср</p>
-              <div class="booking-text">
-                <h3 class="booking-title">Футбол</h3>
-                <p class="booking-place">Стадион Narxoz</p>
-              </div>
-              <span class="booking-status">Зарегистрирован</span>
-            </li>
-            <li class="booking">
-              <p class="booking-time"><strong>17:00</strong> Вт, Чт</p>
-              <div class="booking-text">
-                <h3 class="booking-title">Баскетбол</h3>
-                <p class="booking-place">Спортзал</p>
-              </div>
-              <span class="booking-status">Зарегистрирован</span>
-            </li>
-            <li class="booking">
-              <p class="booking-time"><strong>08:00</strong> Пн, Ср, Пт</p>
-              <div class="booking-text">
-                <h3 class="booking-title">Плавание</h3>
-                <p class="booking-place">Grand Pool</p>
-              </div>
-              <span class="booking-status">Зарегистрирован</span>
-            </li>
-          </ul>
+          <p class="booking-place" id="booking-message">Загрузка…</p>
+          <ul class="booking-list" id="booking-list"></ul>
 
           <a href="sections.html" class="panel-link">Записаться ещё на секцию →</a>
         </article>
