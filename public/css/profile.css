@@ -314,8 +314,7 @@
   color: var(--text-secondary);
 }
 
-.phone-input,
-.att-input {
+.phone-input {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border-color);
@@ -351,29 +350,29 @@
   display: none;
 }
 
+/* Ошибка связи с сервером */
+.server-error {
+  margin-top: 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 12px;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
 /* Посещаемость */
 .profile-attendance {
   padding: 0 0 20px;
 }
 
-.att-fields {
-  display: flex;
-  gap: 12px;
-}
-
-.att-field {
-  flex: 1;
-}
-
-.att-field label {
-  display: block;
-  margin-bottom: 6px;
+.att-info {
+  margin-top: 6px;
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
 
 .att-percent {
-  margin-top: 16px;
   font-size: 2rem;
   font-weight: 800;
   color: var(--text-heading);
