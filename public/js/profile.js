@@ -1,3 +1,39 @@
+// Страница профиля: все данные берутся с сервера (база PostgreSQL)
+const STUDENT_ID = 1;
+const API_URL = `/api/students/${STUDENT_ID}`;
+
+const serverError = document.querySelector("#server-error");
+
+// понятный текст ошибки: TypeError у fetch значит «нет связи с сервером»
+function errorText(error) {
+  if (error instanceof TypeError) {
+    return "Нет соединения с сервером. Проверьте, что сервер запущен.";
+  }
+  return error.message;
+}
+
+// показывает ошибку вверху страницы
+function showServerError(text) {
+  serverError.textContent = text;
+  serverError.classList.remove("hidden");
+}
+
+// отправляет PUT-запрос с JSON и возвращает ответ сервера
+async function sendPut(url, data) {
+  const response = await fetch(url, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.error);
+  }
+  return result;
+}
+
+
+// ---------- Фото ----------
 const avatar = document.querySelector("#avatar");
 const photoInput = document.querySelector("#photo");
 const photoError = document.querySelector("#photo-error");
@@ -8,7 +44,17 @@ function showPhoto(photo) {
   avatar.textContent = "";
 }
 
-// меняет фото
+// отправляет фото на сервер
+async function savePhoto(photo) {
+  try {
+    const result = await sendPut(`${API_URL}/photo`, { photo: photo });
+    showPhoto(result.photo);
+  } catch (error) {
+    photoError.textContent = errorText(error);
+  }
+}
+
+// проверяет выбранный файл и читает его
 function changePhoto() {
   const file = photoInput.files[0];
   photoError.textContent = "";
@@ -29,20 +75,15 @@ function changePhoto() {
 
   const reader = new FileReader();
   reader.addEventListener("load", () => {
-    showPhoto(reader.result);
-    localStorage.setItem("photo", reader.result);
+    savePhoto(reader.result);
   });
   reader.readAsDataURL(file);
 }
 
 photoInput.addEventListener("change", changePhoto);
 
-const savedPhoto = localStorage.getItem("photo");
-if (savedPhoto) {
-  showPhoto(savedPhoto);
-}
 
-
+// ---------- Телефон ----------
 const phoneLink = document.querySelector("#phone-link");
 const phoneEdit = document.querySelector("#phone-edit");
 const phoneForm = document.querySelector("#phone-form");
@@ -57,11 +98,15 @@ function formatPhone(phone) {
 
 // показывает номер на странице
 function showPhone(phone) {
+  if (!phone) {
+    phoneLink.textContent = "не указан";
+    phoneLink.removeAttribute("href");
+    return;
+  }
   phoneLink.textContent = formatPhone(phone);
   phoneLink.href = `tel:${phone}`;
 }
 
-// открывает форму
 function openPhoneForm() {
   phoneForm.classList.remove("hidden");
   phoneInput.value = "";
@@ -69,13 +114,12 @@ function openPhoneForm() {
   phoneInput.focus();
 }
 
-// закрывает форму
 function closePhoneForm() {
   phoneForm.classList.add("hidden");
 }
 
-// проверяет и сохраняет номер
-function savePhone(e) {
+// проверяет номер в браузере и отправляет на сервер
+async function savePhone(e) {
   e.preventDefault();
   const phone = phoneInput.value.replaceAll(" ", "");
 
@@ -89,68 +133,48 @@ function savePhone(e) {
     return;
   }
 
-  showPhone(phone);
-  localStorage.setItem("phone", phone);
-  closePhoneForm();
+  try {
+    const result = await sendPut(`${API_URL}/phone`, { phone: phone });
+    showPhone(result.phone);
+    closePhoneForm();
+  } catch (error) {
+    phoneError.textContent = errorText(error);
+  }
 }
 
 phoneEdit.addEventListener("click", openPhoneForm);
 phoneCancel.addEventListener("click", closePhoneForm);
 phoneForm.addEventListener("submit", savePhone);
 
-const savedPhone = localStorage.getItem("phone");
-if (savedPhone) {
-  showPhone(savedPhone);
-}
 
-
-const visitedInput = document.querySelector("#visited");
-const totalInput = document.querySelector("#total");
+// ---------- Посещаемость ----------
 const attPercent = document.querySelector("#att-percent");
 const attBar = document.querySelector("#att-bar");
+const attInfo = document.querySelector("#att-info");
 const attMessage = document.querySelector("#att-message");
 
-// показывает процент и сообщение
-function showAttendance(percent, text, isGood) {
-  attPercent.textContent = `${percent}%`;
-  attBar.value = percent;
-  attMessage.textContent = text;
-  attMessage.classList.toggle("good", isGood);
-  attMessage.classList.toggle("bad", !isGood);
-}
+// считает и показывает посещаемость из данных сервера
+function showAttendance(visited, total) {
+  attInfo.textContent = `Посещено ${visited} из ${total} занятий`;
 
-// считает посещаемость
-function calcAttendance() {
-  const visited = Number(visitedInput.value);
-  const total = Number(totalInput.value);
-
-  if (total <= 0) {
-    showAttendance(0, "Введите количество занятий.", false);
-    return;
-  }
-
-  if (visited < 0 || visited > total) {
-    showAttendance(0, "Посещений не может быть больше, чем занятий.", false);
+  if (total === 0) {
+    attPercent.textContent = "0%";
+    attMessage.textContent = "Занятий пока не было.";
     return;
   }
 
   const percent = Math.round((visited / total) * 100);
+  const isGood = percent > 50;
 
-  if (percent > 50) {
-    showAttendance(percent, "Посещаемость в норме.", true);
-  } else {
-    showAttendance(percent, "Посещаемость ниже нормы.", false);
-  }
+  attPercent.textContent = `${percent}%`;
+  attBar.value = percent;
+  attMessage.textContent = isGood ? "Посещаемость в норме." : "Посещаемость ниже нормы.";
+  attMessage.classList.toggle("good", isGood);
+  attMessage.classList.toggle("bad", !isGood);
 }
 
-visitedInput.addEventListener("input", calcAttendance);
-totalInput.addEventListener("input", calcAttendance);
 
-calcAttendance();
-
-
-// Мои записи: берём заявки с сервера (из базы) и показываем только мои
-const MY_EMAIL = "timur.karlenov@narxoz.kz";
+// ---------- Мои записи ----------
 const bookingList = document.querySelector("#booking-list");
 const bookingMessage = document.querySelector("#booking-message");
 const bookingCount = document.querySelector("#booking-count");
@@ -186,18 +210,16 @@ function createBooking(request) {
   return item;
 }
 
-// загружает мои записи с сервера
-async function loadBookings() {
-  bookingMessage.textContent = "Загрузка…";
-
+// загружает с сервера заявки и оставляет только заявки этого студента
+async function loadBookings(email) {
   try {
     const response = await fetch("/api/requests");
     if (!response.ok) {
-      throw new Error("Server error " + response.status);
+      throw new Error("Не удалось загрузить записи.");
     }
 
     const requests = await response.json();
-    const myRequests = requests.filter((request) => request.email.toLowerCase() === MY_EMAIL);
+    const myRequests = requests.filter((request) => request.email.toLowerCase() === email.toLowerCase());
 
     bookingCount.textContent = myRequests.length;
     activeCount.textContent = myRequests.length;
@@ -212,9 +234,52 @@ async function loadBookings() {
       bookingList.append(createBooking(request));
     });
   } catch (error) {
-    console.error(error);
-    bookingMessage.textContent = "Не удалось загрузить записи. Проверьте, что сервер запущен.";
+    bookingMessage.textContent = errorText(error);
   }
 }
 
-loadBookings();
+
+// ---------- Загрузка профиля ----------
+async function loadProfile() {
+  try {
+    const response = await fetch(API_URL);
+    const student = await response.json();
+    if (!response.ok) {
+      throw new Error(student.error);
+    }
+
+    document.querySelector("#full-name").textContent = student.full_name;
+    document.querySelector("#course").textContent = `${student.course} курс · ${student.specialty}`;
+    const emailLink = document.querySelector("#email-link");
+    emailLink.textContent = student.email;
+    emailLink.href = `mailto:${student.email}`;
+
+    document.querySelector("#student-id").textContent = student.student_id;
+    document.querySelector("#faculty").textContent = student.faculty;
+    document.querySelector("#specialty").textContent = student.specialty;
+    document.querySelector("#group").textContent = `${student.course} курс, ${student.group_name}`;
+
+    const pass = document.querySelector("#pass");
+    pass.textContent = student.pass_active ? "Активен" : "Не активен";
+    pass.classList.toggle("info-ok", student.pass_active);
+
+    document.querySelector("#visited-count").textContent = student.visited;
+
+    if (student.photo) {
+      showPhoto(student.photo);
+    } else {
+      avatar.textContent = student.full_name.split(" ").slice(0, 2).map((word) => word[0]).join("");
+    }
+
+    showPhone(student.phone);
+    showAttendance(student.visited, student.total);
+    loadBookings(student.email);
+  } catch (error) {
+    console.error(error);
+    document.querySelector("#full-name").textContent = "Профиль не загружен";
+    bookingMessage.textContent = "";
+    showServerError(errorText(error));
+  }
+}
+
+loadProfile();
