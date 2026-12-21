@@ -13,3 +13,7 @@ INSERT INTO sports (name, category, description, place, days, time, free) VALUES
 ('Аквааэробика',    'water',   'Лёгкая тренировка в воде для всех уровней.',       'Grand Pool fitness centre', 'Вт, Чт',      '12:00',       10),
 ('Йога',            'fitness', 'Растяжка, дыхание и баланс.',                      'Зал групповых программ',    'Вс',          '10:00',       15),
 ('Мини-футбол',     'fitness', 'Командная игра в зале, турниры между факультетами.', 'Спорткомплекс, большой зал', 'Сб',       '14:00',       9);
+
+-- студент для страницы профиля (id = 1)
+INSERT INTO students (full_name, email, student_id, faculty, specialty, course, group_name, phone, visited, total, pass_active) VALUES
+('Карленов Тимур Ермекович', 'timur.karlenov@narxoz.kz', '230145', 'Школа цифровых технологий', 'Информационные системы', 2, 'ИС-23-1', '+77011234567', 24, 30, TRUE);
