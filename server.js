@@ -1,5 +1,5 @@
 // server.js — сервер Narxoz SportHub (Express + PostgreSQL, как в Lab 13 и Lab 14)
-// Раздаёт сайт из папки public/ и отвечает JSON по 5 адресам /api/...
+// Раздаёт сайт из папки public/ и отвечает JSON по адресам /api/...
 // Запуск: npm install → создать .env → npm start → http://localhost:3000
 
 require("dotenv").config();                    // читает пароль и настройки из .env
@@ -199,6 +199,60 @@ app.put("/api/students/:id/photo", async (req, res) => {
     console.error(err);
     res.status(500).json({ error: "Could not save photo" });
   }
+});
+
+// Новости. Дата приходит в том же формате, что и в резервном JSON.
+const newsFields = `id, title, category, text, to_char(date, 'YYYY-MM-DD') AS date,
+                    views, likes, fire, cool, event_time AS "when", place, link`;
+
+app.get("/api/news", async (req, res) => {
+  const result = await pool.query(`SELECT ${newsFields} FROM news ORDER BY date DESC, id`);
+  res.json(result.rows);
+});
+
+app.param("newsId", (req, res, next, value) => {
+  if (!/^[1-9][0-9]*$/.test(value) || Number(value) > 2147483647) {
+    return res.status(400).json({ error: "Некорректный ID новости" });
+  }
+  next();
+});
+
+async function sendNewsRow(res, sql, params) {
+  const result = await pool.query(sql, params);
+  if (!result.rowCount) {
+    return res.status(404).json({ error: "Новость не найдена" });
+  }
+  res.json(result.rows[0]);
+}
+
+app.get("/api/news/:newsId", (req, res) => {
+  return sendNewsRow(res, `SELECT ${newsFields}, details FROM news WHERE id = $1`,
+    [req.params.newsId]);
+});
+
+app.post("/api/news/:newsId/views", (req, res) => {
+  return sendNewsRow(res, "UPDATE news SET views = views + 1 WHERE id = $1 RETURNING views",
+    [req.params.newsId]);
+});
+
+app.post("/api/news/:newsId/reactions", (req, res) => {
+  const reaction = req.body?.reaction;
+  if (!["likes", "fire", "cool"].includes(reaction)) {
+    return res.status(400).json({ error: "Выберите likes, fire или cool" });
+  }
+  // Имя колонки берётся только из проверенного списка.
+  return sendNewsRow(res,
+    `UPDATE news SET ${reaction} = ${reaction} + 1 WHERE id = $1 RETURNING likes, fire, cool`,
+    [req.params.newsId]);
+});
+
+// Express 5 передаёт сюда ошибки асинхронных обработчиков.
+app.use("/api/news", (err, req, res, next) => {
+  if (err.status === 400) {
+    return res.status(400).json({ error: "Некорректный JSON" });
+  }
+  console.error(err);
+  res.status(500).json({ error: "Не удалось выполнить запрос к базе новостей" });
 });
 
 app.listen(PORT, () => {

@@ -13,6 +13,8 @@ const searchInput = document.querySelector("#news-search");
 const sortSelect = document.querySelector("#news-sort");
 const countText = document.querySelector("#news-count");
 const emptyMessage = document.querySelector("#news-empty");
+let newsOnline = false;
+let activeArticle = null;
 const newsDialog = document.querySelector("#news-dialog");
 
 // ---------- состояние страницы ----------
@@ -131,21 +133,103 @@ function createNewsCard(item) {
 
   // нижняя строка: просмотры + (ссылка или реакции)
   const footer = createElementWith("footer", "article-footer");
-  footer.append(createElementWith("span", "", viewsText(item.views)));
+  footer.append(createElementWith("span", "view-count", viewsText(item.views)));
   if (item.link) {
     const link = createElementWith("a", "", "Участвовать →");
     link.href = item.link;
     footer.append(link);
   } else {
-    footer.append(createElementWith("span", "", reactionsText(item)));
+    footer.append(createElementWith("span", "reaction-count", reactionsText(item)));
   }
   card.append(footer);
 
   return card;
 }
 
-// Одно окно для всех новостей. При каждом открытии заменяем содержимое.
-function showNews(item) {
+async function newsRequest(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) {
+    throw new Error(`Ошибка запроса новостей: ${response.status}`);
+  }
+  return response.json();
+}
+
+function refreshCounters(item) {
+  const card = articleList.querySelector(`[data-id="${item.id}"]`);
+  if (!card) return;
+  card.querySelector(".view-count").textContent = viewsText(item.views);
+  const reactions = card.querySelector(".reaction-count");
+  if (reactions) reactions.textContent = reactionsText(item);
+}
+
+const reactionTypes = [
+  { key: "likes", icon: "♥", label: "Нравится" },
+  { key: "fire", icon: "🔥", label: "Огонь" },
+  { key: "cool", icon: "😎", label: "Круто" },
+];
+
+function createReactions(item, message) {
+  const group = createElementWith("div", "news-reactions");
+  for (const { key, icon, label } of reactionTypes) {
+    const button = createElementWith("button", "", `${icon} ${item[key]}`);
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      message.textContent = "";
+      try {
+        const counts = await newsRequest(`/api/news/${item.id}/reactions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reaction: key }),
+        });
+        for (const type of reactionTypes) {
+          item[type.key] = Math.max(item[type.key], counts[type.key]);
+        }
+        refreshCounters(item);
+        button.textContent = `${icon} ${item[key]}`;
+        message.textContent = "Реакция сохранена";
+      } catch {
+        message.textContent = "Не удалось подтвердить сохранение реакции.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+    group.append(button);
+  }
+  return group;
+}
+
+newsDialog.addEventListener("close", () => {
+  if (!newsDialog.open) activeArticle = null;
+});
+
+// При быстром переключении карточек ответ старого запроса не меняет новое окно.
+async function showNews(item) {
+  const request = {};
+  activeArticle = request;
+  const body = newsDialog.querySelector(".news-body");
+  newsDialog.querySelector("#news-title").textContent = item.title;
+  newsDialog.querySelector(".card-info").replaceChildren();
+  body.textContent = "Загрузка…";
+  newsDialog.showModal();
+  newsDialog.scrollTop = 0;
+
+  if (newsOnline) {
+    try {
+      const article = await newsRequest(`/api/news/${item.id}`);
+      if (activeArticle !== request || !newsDialog.open) return;
+      item.details = article.details;
+      item.views = Math.max(item.views, article.views);
+      for (const { key } of reactionTypes) {
+        item[key] = Math.max(item[key], article[key]);
+      }
+      refreshCounters(item);
+    } catch {
+      if (activeArticle === request) body.textContent = "Не удалось загрузить новость. Откройте её ещё раз.";
+      return;
+    }
+  }
   const style = categoryStyle[item.category];
   const tag = createElementWith("span", "card-tag " + style.tagClass, style.label);
   const time = createElementWith("time", "", formatDate(item.date) + " " + item.date.slice(0, 4));
@@ -153,7 +237,7 @@ function showNews(item) {
   newsDialog.querySelector(".card-info").replaceChildren(tag, time);
   newsDialog.querySelector("#news-title").textContent = item.title;
 
-  const body = newsDialog.querySelector(".news-body");
+
   body.replaceChildren(createElementWith("p", "", item.text));
   if (item.details) {
     body.append(createElementWith("p", "", item.details));
@@ -166,8 +250,21 @@ function showNews(item) {
     link.href = item.link;
     body.append(link);
   }
-  newsDialog.showModal();
-  newsDialog.scrollTop = 0;
+  const views = createElementWith("span", "news-views", viewsText(item.views));
+  body.append(views);
+  if (!newsOnline) return;
+
+  const message = createElementWith("small", "reaction-message");
+  message.setAttribute("role", "status");
+  body.append(createReactions(item, message), message);
+  try {
+    const result = await newsRequest(`/api/news/${item.id}/views`, { method: "POST" });
+    item.views = Math.max(item.views, result.views);
+    views.textContent = viewsText(item.views);
+    refreshCounters(item);
+  } catch {
+    views.textContent = "Не удалось обновить просмотры";
+  }
 }
 
 newsDialog.addEventListener("click", (event) => {
@@ -242,6 +339,7 @@ function renderNews() {
   });
 
   countText.textContent = `Показано новостей: ${visible.length} из ${newsItems.length}`;
+  if (!newsOnline) countText.textContent += " · Резервная копия, просмотры и реакции не сохраняются";
   updateEmptyMessage(visible.length === 0);
   updateCategoryButtons();
 }
@@ -270,22 +368,20 @@ sortSelect.addEventListener("change", () => {
   renderNews();
 });
 
-// ---------- загрузка новостей (async/await) ----------
-// Новости загружаются асинхронно из JSON-файла data/news.json.
-// Если файл не загрузился — остаётся массив newsItems из news-data.js.
+// При открытии без сервера доступны резервные новости только для чтения.
 async function loadNews() {
   countText.textContent = "Загрузка новостей…";
   try {
-    const response = await fetch("data/news.json");
-    if (!response.ok) {
-      throw new Error(`файл не найден (${response.status})`);
+    newsItems = await newsRequest("/api/news");
+    newsOnline = true;
+  } catch {
+    try {
+      newsItems = await newsRequest("data/news.json");
+    } catch {
+      // Для file:// остаётся встроенный массив из news-data.js.
     }
-    newsItems = await response.json();
-  } catch (err) {
-    console.warn("Используем встроенные новости:", err.message);
   }
   renderNews();
 }
 
-// Первая отрисовка при загрузке страницы.
 loadNews();

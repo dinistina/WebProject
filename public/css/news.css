@@ -456,3 +456,38 @@ html:has(#news-dialog[open]) {
     height: 6rem;
   }
 }
+
+.news-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.news-reactions button {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 2rem;
+  background: var(--bg-subtle);
+  color: var(--text-heading);
+  font: inherit;
+  cursor: pointer;
+}
+
+.news-reactions button:hover,
+.news-reactions button:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.news-reactions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.news-views, .reaction-message {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.reaction-message:empty {
+  display: none;
+}
