@@ -216,3 +216,43 @@ button.filter-btn {
 .is-hidden {
   display: none;
 }
+
+/* Живой поиск по расписанию */
+.schedule-search {
+  margin-top: 4px;
+}
+
+.search-input {
+  width: 100%;
+  max-width: 280px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  color: var(--text-heading);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-input:focus {
+  border-color: var(--color-primary);
+}
+
+@media (min-width: 768px) {
+  .schedule-search {
+    margin-top: 0;
+    margin-left: auto;
+  }
+}
+
+/* Состояния ячеек при поиске */
+.schedule-table td.is-match {
+  background-color: var(--color-primary-light);
+  border-color: var(--color-primary);
+}
+
+.schedule-table td.is-dimmed {
+  opacity: 0.25;
+}
