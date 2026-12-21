@@ -10,7 +10,7 @@
   padding: 32px 20px;
   text-align: center;
   background-color: var(--color-primary-light);
-  border: 1px solid var(--border-color);
+  border: 1px solid #F6CDD1;
   border-radius: 20px;
 }
 
@@ -79,8 +79,8 @@
   width: 100%;
   margin: 24px 0;
   padding: 16px 0;
-  border-top: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
+  border-top: 1px solid #F6CDD1;
+  border-bottom: 1px solid #F6CDD1;
 }
 
 .profile-stat {
@@ -91,7 +91,7 @@
 }
 
 .profile-stat + .profile-stat {
-  border-left: 1px solid var(--border-color);
+  border-left: 1px solid #F6CDD1;
 }
 
 .profile-stat-number {
@@ -250,7 +250,7 @@
   padding: 4px 10px;
   border: 1px solid var(--accent-success);
   border-radius: 6px;
-  background-color: rgba(31, 168, 100, 0.14);
+  background-color: #E8F7EF;
   color: var(--accent-success);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -272,6 +272,136 @@
 .panel-link:focus-visible {
   outline: 2px solid var(--accent-energy);
   outline-offset: 3px;
+}
+
+/* Фото */
+.avatar-photo {
+  background-size: cover;
+  background-position: center;
+}
+
+.field-error {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  color: var(--color-primary);
+}
+
+/* Телефон */
+.edit-btn {
+  margin-left: 6px;
+  padding: 2px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: transparent;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.edit-btn:hover {
+  border-color: var(--color-primary);
+}
+
+.phone-form {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.phone-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.phone-input,
+.att-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--bg-page);
+  color: var(--text-heading);
+  font: inherit;
+}
+
+.phone-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.small-btn {
+  padding: 8px 16px;
+  border: 2px solid var(--color-primary);
+  border-radius: 8px;
+  background-color: var(--color-primary);
+  color: var(--text-on-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.small-btn--outline {
+  background-color: transparent;
+  color: var(--color-primary);
+}
+
+.hidden {
+  display: none;
+}
+
+/* Посещаемость */
+.profile-attendance {
+  padding: 0 0 20px;
+}
+
+.att-fields {
+  display: flex;
+  gap: 12px;
+}
+
+.att-field {
+  flex: 1;
+}
+
+.att-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.att-percent {
+  margin-top: 16px;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-heading);
+}
+
+.att-bar {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--color-primary);
+}
+
+.att-message {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.att-message.good {
+  color: var(--accent-success);
+}
+
+.att-message.bad {
+  color: var(--color-primary);
+}
+
+.att-note {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
 }
 
 /* Медиазапросы */
