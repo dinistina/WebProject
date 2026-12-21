@@ -12,7 +12,7 @@ Narxoz SportHub — новый сайт спортивного портала у
 | _имя_ | Секции (sections.html) |
 | _имя_ | Расписание (schedule.html, js/schedule.js) |
 | _имя_ | Новости (news.html, js/news.js) |
-| _имя_ | Профиль (profile.html), общие стили и common.js |
+| Тимур Карленов | Профиль (profile.html, css/profile.css, js/profile.js): смена фото с проверкой файла, редактирование телефона с проверкой номера, подсчёт посещаемости; общие стили и common.js |
 | _кто делал_ | Сервер (server.js), база данных (database/), админ-панель (admin.html, js/admin.js) |
 
 ## 2. Исправления (Fixes)
