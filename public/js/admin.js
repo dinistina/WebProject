@@ -148,5 +148,115 @@ addForm.addEventListener("submit", async (e) => {
   }
 });
 
+// ---------- Блок 4: посещаемость студентов ----------
+const studentsBody = document.querySelector("#students-body");
+const studentsStatus = document.querySelector("#students-status");
+
+// процент посещаемости
+function percentText(visited, total) {
+  return total === 0 ? "—" : `${Math.round((visited / total) * 100)}%`;
+}
+
+// поле для числа (посещено или всего)
+function createNumberInput(name, value, label) {
+  const input = document.createElement("input");
+  input.type = "number";
+  input.min = "0";
+  input.step = "1";
+  input.name = name;
+  input.value = value;
+  input.className = "att-edit";
+  input.setAttribute("aria-label", label);
+  return input;
+}
+
+// одна строка таблицы: студент, поля и кнопка «Сохранить»
+function createStudentRow(student) {
+  const tr = document.createElement("tr");
+  tr.dataset.id = student.id;
+
+  const name = document.createElement("td");
+  name.textContent = student.full_name;
+  const group = document.createElement("td");
+  group.textContent = student.group_name;
+
+  const visitedCell = document.createElement("td");
+  visitedCell.append(createNumberInput("visited", student.visited, `Посещено: ${student.full_name}`));
+  const totalCell = document.createElement("td");
+  totalCell.append(createNumberInput("total", student.total, `Всего: ${student.full_name}`));
+
+  const percent = document.createElement("td");
+  percent.className = "att-percent";
+  percent.textContent = percentText(student.visited, student.total);
+
+  const buttonCell = document.createElement("td");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button save-att";
+  button.textContent = "Сохранить";
+  buttonCell.append(button);
+
+  tr.append(name, group, visitedCell, totalCell, percent, buttonCell);
+  return tr;
+}
+
+async function loadStudents() {
+  setStatus(studentsStatus, "Загрузка…");
+  studentsBody.replaceChildren();
+  try {
+    const response = await fetch("/api/students");
+    if (!response.ok) {
+      throw new Error(`сервер ответил ${response.status}`);
+    }
+    const students = await response.json();
+    setStatus(studentsStatus, students.length === 0 ? "Студентов нет." : "");
+    students.forEach((student) => {
+      studentsBody.append(createStudentRow(student));
+    });
+  } catch (err) {
+    setStatus(studentsStatus, `Не удалось загрузить студентов (${errorText(err)}).`, true);
+  }
+}
+
+// одно событие на всю таблицу (делегирование)
+studentsBody.addEventListener("click", async (e) => {
+  const button = e.target.closest(".save-att");
+  if (!button) return;
+
+  const row = button.closest("tr");
+  const visited = Number(row.querySelector("[name='visited']").value);
+  const total = Number(row.querySelector("[name='total']").value);
+
+  // проверка в браузере
+  if (!Number.isInteger(visited) || !Number.isInteger(total) || visited < 0 || total < 0) {
+    setStatus(studentsStatus, "Введите целые числа 0 или больше.", true);
+    return;
+  }
+  if (visited > total) {
+    setStatus(studentsStatus, "Посещений не может быть больше, чем занятий.", true);
+    return;
+  }
+
+  button.disabled = true;
+  try {
+    const response = await fetch(`/api/students/${row.dataset.id}/attendance`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visited: visited, total: total })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.error || `сервер ответил ${response.status}`);
+    }
+    row.querySelector(".att-percent").textContent = percentText(result.visited, result.total);
+    setStatus(studentsStatus, "Посещаемость сохранена.");
+  } catch (err) {
+    setStatus(studentsStatus, `Не удалось сохранить (${errorText(err)}).`, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 loadRequests();
 loadSports();
+loadStudents();
