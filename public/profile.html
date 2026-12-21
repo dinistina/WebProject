@@ -56,32 +56,33 @@
 
   <main>
 
-    <!-- Карточка студента -->
+    <!-- Ошибка связи с сервером -->
+    <div class="container">
+      <p class="server-error hidden" id="server-error" role="alert"></p>
+    </div>
+
+    <!-- Карточка студента (данные приходят с сервера) -->
     <section class="profile-hero">
       <div class="container">
         <article class="profile-card">
 
           <div class="avatar">
-            <span class="avatar-photo" id="avatar">ТК</span>
+            <span class="avatar-photo" id="avatar"></span>
             <span class="avatar-badge" aria-hidden="true">📷</span>
           </div>
 
-          <h1 class="profile-name">Карленов Тимур Ермекович</h1>
-          <p class="profile-course">2 курс · Информационные системы</p>
-          <p class="profile-email"><a href="mailto:timur.karlenov@narxoz.kz">timur.karlenov@narxoz.kz</a></p>
+          <h1 class="profile-name" id="full-name">Загрузка…</h1>
+          <p class="profile-course" id="course"></p>
+          <p class="profile-email"><a id="email-link"></a></p>
 
           <ul class="profile-stats">
             <li class="profile-stat">
-              <strong class="profile-stat-number" id="active-count">0</strong>
+              <strong class="profile-stat-number" id="active-count">—</strong>
               <span class="profile-stat-label">активные записи</span>
             </li>
             <li class="profile-stat">
-              <strong class="profile-stat-number">24</strong>
+              <strong class="profile-stat-number" id="visited-count">—</strong>
               <span class="profile-stat-label">посещения</span>
-            </li>
-            <li class="profile-stat">
-              <strong class="profile-stat-number">1</strong>
-              <span class="profile-stat-label">в листе ожидания</span>
             </li>
           </ul>
 
@@ -93,25 +94,14 @@
       </div>
     </section>
 
-    <!-- Посещаемость -->
+    <!-- Посещаемость (с сервера) -->
     <section class="profile-attendance">
       <div class="container">
         <article class="panel">
           <h2 class="panel-title">Посещаемость</h2>
-
-          <div class="att-fields">
-            <div class="att-field">
-              <label for="visited">Посещено занятий</label>
-              <input type="number" id="visited" class="att-input" min="0" value="24">
-            </div>
-            <div class="att-field">
-              <label for="total">Всего занятий</label>
-              <input type="number" id="total" class="att-input" min="1" value="30">
-            </div>
-          </div>
-
-          <p class="att-percent" id="att-percent">80%</p>
-          <progress class="att-bar" id="att-bar" max="100" value="80"></progress>
+          <p class="att-percent" id="att-percent">—</p>
+          <progress class="att-bar" id="att-bar" max="100" value="0"></progress>
+          <p class="att-info" id="att-info"></p>
           <p class="att-message" id="att-message"></p>
           <p class="att-note">Посещаемость должна быть выше 50%</p>
         </article>
@@ -127,30 +117,30 @@
           <dl class="info-list">
             <div class="info-row">
               <dt>Студенческий ID</dt>
-              <dd>230145</dd>
+              <dd id="student-id">—</dd>
             </div>
             <div class="info-row">
               <dt>Факультет</dt>
-              <dd>Школа цифровых технологий</dd>
+              <dd id="faculty">—</dd>
             </div>
             <div class="info-row">
               <dt>Специальность</dt>
-              <dd>Информационные системы</dd>
+              <dd id="specialty">—</dd>
             </div>
             <div class="info-row">
               <dt>Курс и группа</dt>
-              <dd>2 курс, ИС-23-1</dd>
+              <dd id="group">—</dd>
             </div>
             <div class="info-row">
               <dt>Телефон</dt>
               <dd>
-                <a href="tel:+77011234567" id="phone-link">+7 (701) 123-45-67</a>
+                <a id="phone-link">—</a>
                 <button type="button" class="edit-btn" id="phone-edit" aria-label="Изменить телефон">✏️</button>
               </dd>
             </div>
             <div class="info-row">
               <dt>Пропуск в спорткомплекс</dt>
-              <dd class="info-ok">Активен</dd>
+              <dd id="pass">—</dd>
             </div>
           </dl>
 
