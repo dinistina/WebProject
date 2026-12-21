@@ -201,6 +201,46 @@ app.put("/api/students/:id/photo", async (req, res) => {
   }
 });
 
+// ---------- 9. GET /api/students — все студенты (админка, посещаемость) ----------
+app.get("/api/students", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT id, full_name, group_name, visited, total FROM students ORDER BY id"
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Could not load students" });
+  }
+});
+
+// ---------- 10. PUT /api/students/:id/attendance — выставить посещаемость (админка) ----------
+app.put("/api/students/:id/attendance", async (req, res) => {
+  const visited = Number((req.body || {}).visited);
+  const total = Number((req.body || {}).total);
+
+  if (!Number.isInteger(visited) || !Number.isInteger(total) || visited < 0 || total < 0) {
+    return res.status(400).json({ error: "Visited and total must be whole numbers 0 or more" });
+  }
+  if (visited > total) {
+    return res.status(400).json({ error: "Visited cannot be more than total" });
+  }
+
+  try {
+    const result = await pool.query(
+      "UPDATE students SET visited = $1, total = $2 WHERE id = $3 RETURNING id, visited, total",
+      [visited, total, Number(req.params.id)]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Student not found" });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Could not save attendance" });
+  }
+});
+
 // Новости. Дата приходит в том же формате, что и в резервном JSON.
 const newsFields = `id, title, category, text, to_char(date, 'YYYY-MM-DD') AS date,
                     views, likes, fire, cool, event_time AS "when", place, link`;
