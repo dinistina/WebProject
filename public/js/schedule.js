@@ -39,27 +39,58 @@ tabButtons.forEach((button) => {
 const weekdaysBody = document.querySelector("#weekdays-body");
 const weekendBody = document.querySelector("#weekend-body");
 
-// Строит строки таблицы из массива
+// Показывает одну строку статуса (загрузка или ошибка) без innerHTML
+function renderStatusRow(tbody, message, colspan) {
+  tbody.textContent = "";
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  td.colSpan = colspan;
+  td.textContent = message;
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+}
+
+// Строит строки таблицы из массива через createElement и textContent
 function renderRows(tbody, rows) {
-  tbody.innerHTML = "";
+  tbody.textContent = "";
   rows.forEach((row) => {
-    let html = `<th scope="row">${row.time}</th>`;
-    row.lessons.forEach((lesson) => {
-      const span = lesson.colspan ? ` colspan="${lesson.colspan}"` : "";
-      html += `<td${span}>
-        <strong class="sport-name">${lesson.name}</strong>
-        <span class="sport-place">${lesson.place}</span>
-      </td>`;
-    });
     const tr = document.createElement("tr");
-    tr.innerHTML = html;
+
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = row.time;
+    tr.appendChild(th);
+
+    row.lessons.forEach((lesson) => {
+      const td = document.createElement("td");
+      if (lesson.colspan) {
+        td.colSpan = lesson.colspan;
+      }
+
+      const nameEl = document.createElement("strong");
+      nameEl.className = "sport-name";
+      nameEl.textContent = lesson.name;
+
+      const placeEl = document.createElement("span");
+      placeEl.className = "sport-place";
+      placeEl.textContent = lesson.place;
+
+      td.appendChild(nameEl);
+      td.appendChild(placeEl);
+      tr.appendChild(td);
+    });
+
     tbody.appendChild(tr);
   });
 }
 
 // Асинхронно загружает расписание из JSON-файла
 async function loadSchedule() {
-  weekdaysBody.innerHTML = `<tr><td colspan="6">Загрузка расписания…</td></tr>`;
+  if (!weekdaysBody || !weekendBody) return;
+
+  renderStatusRow(weekdaysBody, "Загрузка расписания…", 6);
+  renderStatusRow(weekendBody, "Загрузка расписания…", 3);
+
   try {
     const response = await fetch("data/schedule.json");
     if (!response.ok) {
@@ -69,7 +100,8 @@ async function loadSchedule() {
     renderRows(weekdaysBody, schedule.weekdays);
     renderRows(weekendBody, schedule.weekend);
   } catch (error) {
-    weekdaysBody.innerHTML = `<tr><td colspan="6">Не удалось загрузить расписание (${error.message}).</td></tr>`;
+    renderStatusRow(weekdaysBody, `Не удалось загрузить расписание (${error.message}).`, 6);
+    renderStatusRow(weekendBody, `Не удалось загрузить расписание (${error.message}).`, 3);
   }
 }
 
