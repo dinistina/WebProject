@@ -8,7 +8,7 @@
 // likes, fire, cool: реакции (0 — не показывать)
 // when, place, link: только для мероприятий (необязательные поля)
 
-const newsItems = [
+let newsItems = [
   {
     id: 1,
     category: "news",

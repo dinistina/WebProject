@@ -2,11 +2,10 @@
 
 // ================================================================
 // 1. ЗАГРУЗКА ДАННЫХ: fetch + async/await + обработка ошибок
-//    Секции грузятся из data/sports.json. Пока ждём — «Загрузка…».
-//    Если сервер ответил ошибкой или нет сети — сообщение, кнопка
-//    «Попробовать снова» и запасные данные из js/data.js.
+//    Карточки берутся с СЕРВЕРА: /api/sports → server.js → база PostgreSQL.
+//    Пока ждём — «Загрузка…», при ошибке — сообщение и «Попробовать снова».
 // ================================================================
-const DATA_URL = "data/sports.json";
+const API_URL = "/api/sports";
 
 const cardsBox = document.querySelector("#cards");
 const statusText = document.querySelector("#status");
@@ -32,22 +31,17 @@ async function loadSports() {
   cardsBox.innerHTML = "";
 
   try {
-    const response = await fetch(DATA_URL);
-    if (!response.ok) {                           // 404, 500 … — fetch сам не считает это ошибкой
+    const response = await fetch(API_URL);
+    if (!response.ok) {                         // 500 и т.д. — fetch сам не считает это ошибкой
       throw new Error(`сервер ответил ${response.status}`);
     }
-    const data = await response.json();           // если внутри не JSON — тоже ошибка
-    if (!Array.isArray(data) || data.length === 0) {
-      throw new Error("в файле нет секций");
-    }
-    sports = data;
+    sports = await response.json();
     showStatus("");
   } catch (err) {
-    // сюда попадаем при любой ошибке: нет сети, 404, сломанный JSON
-    console.warn("Не удалось загрузить секции:", err.message);
-    sports = localSports;                         // запасной вариант из data.js
+    console.warn("Сервер не ответил:", err.message);
+    sports = [];
     showStatus("");
-    loadErrorText.textContent = `Не удалось загрузить актуальные данные (${errorText(err)}). Показаны сохранённые.`;
+    loadErrorText.textContent = `Не удалось загрузить секции (${errorText(err)}).`;
     loadError.hidden = false;
   }
 
@@ -292,7 +286,7 @@ timerId = setInterval(updateCountdown, 1000);
 // ================================================================
 // 6. ФОРМА ЗАПИСИ: проверка полей + отправка fetch POST с ошибками
 // ================================================================
-const SEND_URL = "https://jsonplaceholder.typicode.com/posts";   // учебный сервер
+const SEND_URL = "/api/requests";   // наш сервер (server.js) сохраняет заявку
 
 const form = document.querySelector("#trial-form");
 const nameInput = document.querySelector("#t-name");
@@ -382,10 +376,12 @@ async function sendForm(data) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data)
   });
+  const result = await response.json();
   if (!response.ok) {
-    throw new Error(`сервер ответил ${response.status}`);
+    // сервер сам объясняет, что не так: { error: "..." }
+    throw new Error(result.error || `сервер ответил ${response.status}`);
   }
-  return response.json();
+  return result;                                // сохранённая заявка с id
 }
 
 form.addEventListener("submit", async (e) => {
@@ -424,23 +420,6 @@ form.addEventListener("submit", async (e) => {
   }
 });
 
-// ================================================================
-// 7. КНОПКА «НАВЕРХ»: появляется после прокрутки
-// ================================================================
-const toTop = document.createElement("button");
-toTop.type = "button";
-toTop.className = "to-top";
-toTop.textContent = "↑";
-toTop.setAttribute("aria-label", "Наверх");
-document.body.append(toTop);
-
-window.addEventListener("scroll", () => {
-  toTop.classList.toggle("visible", window.scrollY > 600);
-});
-
-toTop.addEventListener("click", () => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
 
 // запуск
 loadSports();

@@ -231,5 +231,22 @@ sortSelect.addEventListener("change", () => {
   renderNews();
 });
 
+// ---------- загрузка новостей (async/await) ----------
+// Новости загружаются асинхронно из JSON-файла data/news.json.
+// Если файл не загрузился — остаётся массив newsItems из news-data.js.
+async function loadNews() {
+  countText.textContent = "Загрузка новостей…";
+  try {
+    const response = await fetch("data/news.json");
+    if (!response.ok) {
+      throw new Error(`файл не найден (${response.status})`);
+    }
+    newsItems = await response.json();
+  } catch (err) {
+    console.warn("Используем встроенные новости:", err.message);
+  }
+  renderNews();
+}
+
 // Первая отрисовка при загрузке страницы.
-renderNews();
+loadNews();
