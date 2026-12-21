@@ -1,5 +1,5 @@
 // news.js — страница «Новости».
-// Функция 1 (R3): карточки строятся из массива newsItems (data.js),
+// Функция 1 (R3): карточки строятся из массива newsItems (news-data.js),
 //                 есть фильтр по категориям, поиск и сообщение «ничего не найдено».
 // Функция 2:      сортировка карточек по дате и по просмотрам, в обе стороны.
 //
@@ -13,6 +13,7 @@ const searchInput = document.querySelector("#news-search");
 const sortSelect = document.querySelector("#news-sort");
 const countText = document.querySelector("#news-count");
 const emptyMessage = document.querySelector("#news-empty");
+const newsDialog = document.querySelector("#news-dialog");
 
 // ---------- состояние страницы ----------
 let currentCategory = "all"; // выбранная категория
@@ -112,7 +113,13 @@ function createNewsCard(item) {
   card.append(info);
 
   // заголовок и текст
-  card.append(createElementWith("h3", "", item.title));
+  const heading = document.createElement("h3");
+  const openButton = createElementWith("button", "news-open", item.title);
+  openButton.type = "button";
+  openButton.setAttribute("aria-haspopup", "dialog");
+  openButton.addEventListener("click", () => showNews(item));
+  heading.append(openButton);
+  card.append(heading);
   card.append(createElementWith("p", "", item.text));
 
   // дата и место — только у мероприятий
@@ -136,6 +143,38 @@ function createNewsCard(item) {
 
   return card;
 }
+
+// Одно окно для всех новостей. При каждом открытии заменяем содержимое.
+function showNews(item) {
+  const style = categoryStyle[item.category];
+  const tag = createElementWith("span", "card-tag " + style.tagClass, style.label);
+  const time = createElementWith("time", "", formatDate(item.date) + " " + item.date.slice(0, 4));
+  time.dateTime = item.date;
+  newsDialog.querySelector(".card-info").replaceChildren(tag, time);
+  newsDialog.querySelector("#news-title").textContent = item.title;
+
+  const body = newsDialog.querySelector(".news-body");
+  body.replaceChildren(createElementWith("p", "", item.text));
+  if (item.details) {
+    body.append(createElementWith("p", "", item.details));
+  }
+  if (item.when) {
+    body.append(createElementWith("p", "news-venue", item.when + " · " + item.place));
+  }
+  if (item.link) {
+    const link = createElementWith("a", "main-link", "Участвовать →");
+    link.href = item.link;
+    body.append(link);
+  }
+  newsDialog.showModal();
+  newsDialog.scrollTop = 0;
+}
+
+newsDialog.addEventListener("click", (event) => {
+  if (event.target === newsDialog) {
+    newsDialog.close();
+  }
+});
 
 // ---------- фильтр, поиск, сортировка ----------
 

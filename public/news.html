@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/news.css">
 
-  <!-- Midterm 2: сценарии (data.js должен идти раньше news.js) -->
+  <!-- Данные загружаются до news.js -->
   <script src="js/common.js" defer></script>
   <script src="js/news-data.js" defer></script>
   <script src="js/news.js" defer></script>
@@ -97,10 +97,21 @@
 
       <p class="news-count" id="news-count" aria-live="polite"></p>
 
-      <!-- Карточки создаёт js/news.js из массива в js/data.js -->
+      <!-- Карточки создаёт js/news.js из массива в js/news-data.js -->
       <div class="article-list" id="all-news"></div>
 
       <p class="news-empty" id="news-empty" hidden></p>
+
+      <dialog id="news-dialog" aria-labelledby="news-title">
+        <div class="news-content">
+          <form method="dialog">
+            <button class="news-close" aria-label="Закрыть" autofocus>×</button>
+          </form>
+          <p class="card-info"></p>
+          <h2 id="news-title"></h2>
+          <div class="news-body"></div>
+        </div>
+      </dialog>
     </section>
 
     <section class="community-section container" aria-labelledby="community-title">
