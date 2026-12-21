@@ -100,10 +100,52 @@ async function loadSchedule() {
     const schedule = await response.json();
     renderRows(weekdaysBody, schedule.weekdays);
     renderRows(weekendBody, schedule.weekend);
+    highlightTodayColumn(); // <-- подсветка строго ВНУТРИ try, после рендера таблиц
   } catch (error) {
     renderStatusRow(weekdaysBody, `Не удалось загрузить расписание (${error.message}).`, 6);
     renderStatusRow(weekendBody, `Не удалось загрузить расписание (${error.message}).`, 3);
   }
 }
 
+// ---------- ФИЧА 4: Подсветка текущего дня недели ----------
+function highlightTodayColumn() {
+  const day = new Date().getDay(); // 0 = Вс, 1 = Пн, ..., 6 = Сб
+
+  let tableId;
+  let colIndex; // индекс колонки (0 — это колонка «Время»)
+
+  if (day >= 1 && day <= 5) {
+    tableId = "#tab-weekdays";
+    colIndex = day; // Пн = 1, Вт = 2, ..., Пт = 5
+    switchScheduleTab("weekdays");
+  } else {
+    tableId = "#tab-weekend";
+    colIndex = day === 6 ? 1 : 2; // Сб = 1, Вс = 2
+    switchScheduleTab("weekend");
+  }
+
+  const table = document.querySelector(`${tableId} .schedule-table`);
+  if (!table) return;
+
+  // Подсвечиваем заголовок дня в <thead>
+  const headerCells = table.querySelectorAll("thead th");
+  if (headerCells[colIndex]) {
+    headerCells[colIndex].classList.add("is-today");
+  }
+
+  // Подсвечиваем ячейки в <tbody> с учётом colspan
+  const bodyRows = table.querySelectorAll("tbody tr");
+  bodyRows.forEach((tr) => {
+    let currentCol = 0;
+    Array.from(tr.children).forEach((cell) => {
+      const span = cell.colSpan || 1;
+      if (colIndex >= currentCol && colIndex < currentCol + span) {
+        cell.classList.add("is-today");
+      }
+      currentCol += span;
+    });
+  });
+}
+
+// Запускаем загрузку расписания
 loadSchedule();
