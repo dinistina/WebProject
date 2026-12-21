@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/profile.css">
   <script src="js/common.js" defer></script>
+  <script src="js/profile.js" defer></script>
 </head>
 <body>
 
@@ -61,7 +62,7 @@
         <article class="profile-card">
 
           <div class="avatar">
-            <span class="avatar-photo">ТК</span>
+            <span class="avatar-photo" id="avatar">ТК</span>
             <span class="avatar-badge" aria-hidden="true">📷</span>
           </div>
 
@@ -86,7 +87,33 @@
 
           <input type="file" id="photo" class="photo-input" accept="image/*">
           <label for="photo" class="button button--outline">Сменить фото</label>
+          <p class="field-error" id="photo-error"></p>
 
+        </article>
+      </div>
+    </section>
+
+    <!-- Посещаемость -->
+    <section class="profile-attendance">
+      <div class="container">
+        <article class="panel">
+          <h2 class="panel-title">Посещаемость</h2>
+
+          <div class="att-fields">
+            <div class="att-field">
+              <label for="visited">Посещено занятий</label>
+              <input type="number" id="visited" class="att-input" min="0" value="24">
+            </div>
+            <div class="att-field">
+              <label for="total">Всего занятий</label>
+              <input type="number" id="total" class="att-input" min="1" value="30">
+            </div>
+          </div>
+
+          <p class="att-percent" id="att-percent">80%</p>
+          <progress class="att-bar" id="att-bar" max="100" value="80"></progress>
+          <p class="att-message" id="att-message"></p>
+          <p class="att-note">Посещаемость должна быть выше 50%</p>
         </article>
       </div>
     </section>
@@ -116,13 +143,26 @@
             </div>
             <div class="info-row">
               <dt>Телефон</dt>
-              <dd><a href="tel:+77011234567">+7 (701) 123-45-67</a></dd>
+              <dd>
+                <a href="tel:+77011234567" id="phone-link">+7 (701) 123-45-67</a>
+                <button type="button" class="edit-btn" id="phone-edit" aria-label="Изменить телефон">✏️</button>
+              </dd>
             </div>
             <div class="info-row">
               <dt>Пропуск в спорткомплекс</dt>
               <dd class="info-ok">Активен</dd>
             </div>
           </dl>
+
+          <form class="phone-form hidden" id="phone-form" novalidate>
+            <label for="phone-input" class="phone-label">Новый номер телефона</label>
+            <input type="tel" id="phone-input" class="phone-input" placeholder="+7 701 123 45 67">
+            <p class="field-error" id="phone-error"></p>
+            <div class="phone-buttons">
+              <button type="submit" class="small-btn">Сохранить</button>
+              <button type="button" class="small-btn small-btn--outline" id="phone-cancel">Отмена</button>
+            </div>
+          </form>
         </article>
 
         <article class="panel">
