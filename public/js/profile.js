@@ -147,3 +147,74 @@ visitedInput.addEventListener("input", calcAttendance);
 totalInput.addEventListener("input", calcAttendance);
 
 calcAttendance();
+
+
+// Мои записи: берём заявки с сервера (из базы) и показываем только мои
+const MY_EMAIL = "timur.karlenov@narxoz.kz";
+const bookingList = document.querySelector("#booking-list");
+const bookingMessage = document.querySelector("#booking-message");
+const bookingCount = document.querySelector("#booking-count");
+const activeCount = document.querySelector("#active-count");
+
+// создаёт одну запись в списке (только textContent, без innerHTML)
+function createBooking(request) {
+  const item = document.createElement("li");
+  item.className = "booking";
+
+  const time = document.createElement("p");
+  time.className = "booking-time";
+  const [year, month, day] = request.date.split("-");
+  const date = document.createElement("strong");
+  date.textContent = `${day}.${month}`;
+  time.append(date, year);
+
+  const text = document.createElement("div");
+  text.className = "booking-text";
+  const title = document.createElement("h3");
+  title.className = "booking-title";
+  title.textContent = request.sport;
+  const note = document.createElement("p");
+  note.className = "booking-place";
+  note.textContent = request.message || "Пробное занятие";
+  text.append(title, note);
+
+  const status = document.createElement("span");
+  status.className = "booking-status";
+  status.textContent = "Заявка отправлена";
+
+  item.append(time, text, status);
+  return item;
+}
+
+// загружает мои записи с сервера
+async function loadBookings() {
+  bookingMessage.textContent = "Загрузка…";
+
+  try {
+    const response = await fetch("/api/requests");
+    if (!response.ok) {
+      throw new Error("Server error " + response.status);
+    }
+
+    const requests = await response.json();
+    const myRequests = requests.filter((request) => request.email.toLowerCase() === MY_EMAIL);
+
+    bookingCount.textContent = myRequests.length;
+    activeCount.textContent = myRequests.length;
+
+    if (myRequests.length === 0) {
+      bookingMessage.textContent = "У вас пока нет записей. Запишитесь через форму на главной.";
+      return;
+    }
+
+    bookingMessage.textContent = "";
+    myRequests.forEach((request) => {
+      bookingList.append(createBooking(request));
+    });
+  } catch (error) {
+    console.error(error);
+    bookingMessage.textContent = "Не удалось загрузить записи. Проверьте, что сервер запущен.";
+  }
+}
+
+loadBookings();
