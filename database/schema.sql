@@ -1,6 +1,7 @@
 -- schema.sql — создаёт таблицы базы narxoz_sporthub (PostgreSQL)
 -- Запуск: psql -U postgres -d narxoz_sporthub -f database/schema.sql
 
+DROP TABLE IF EXISTS students;
 DROP TABLE IF EXISTS requests;
 DROP TABLE IF EXISTS sports;
 
@@ -25,4 +26,21 @@ CREATE TABLE requests (
   date       DATE         NOT NULL,
   message    TEXT,
   created_at TIMESTAMP    NOT NULL DEFAULT NOW()
+);
+
+-- студенты (страница профиля)
+CREATE TABLE students (
+  id          SERIAL PRIMARY KEY,
+  full_name   VARCHAR(100) NOT NULL,
+  email       VARCHAR(100) NOT NULL UNIQUE,
+  student_id  VARCHAR(20)  NOT NULL,
+  faculty     VARCHAR(100) NOT NULL,
+  specialty   VARCHAR(100) NOT NULL,
+  course      INTEGER      NOT NULL CHECK (course BETWEEN 1 AND 4),
+  group_name  VARCHAR(20)  NOT NULL,
+  phone       VARCHAR(12),
+  photo       TEXT,
+  visited     INTEGER      NOT NULL DEFAULT 0 CHECK (visited >= 0),
+  total       INTEGER      NOT NULL DEFAULT 0 CHECK (total >= 0),
+  pass_active BOOLEAN      NOT NULL DEFAULT TRUE
 );
