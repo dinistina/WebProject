@@ -147,5 +147,31 @@ function highlightTodayColumn() {
   });
 }
 
+// ---------- ФИЧА 5: Живой поиск по расписанию ----------
+const searchInput = document.querySelector("#schedule-search");
+
+function filterSchedule() {
+  if (!searchInput) return;
+  const query = searchInput.value.trim().toLowerCase();
+  const cells = document.querySelectorAll(".schedule-table tbody td");
+
+  cells.forEach((td) => {
+    // Если поле пустое — сбрасываем все классы
+    if (query === "") {
+      td.classList.remove("is-match", "is-dimmed");
+      return;
+    }
+
+    const text = td.textContent.toLowerCase();
+    const isMatch = text.includes(query);
+    td.classList.toggle("is-match", isMatch);
+    td.classList.toggle("is-dimmed", !isMatch);
+  });
+}
+
+if (searchInput) {
+  searchInput.addEventListener("input", filterSchedule);
+}
+
 // Запускаем загрузку расписания
 loadSchedule();
