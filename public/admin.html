@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>Админка — Narxoz SportHub</title>
+  <meta name="robots" content="noindex">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="container header-inner">
+
+      <a href="index.html" class="logo">
+        <span class="logo-mark">N</span>
+        Narxoz SportHub
+      </a>
+
+      <input type="checkbox" id="burger" class="burger-checkbox">
+      <label for="burger" class="burger" aria-label="Открыть меню">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <nav class="nav" aria-label="Главное меню">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Главная</a></li>
+          <li><a href="sections.html" class="nav-link">Секции</a></li>
+          <li><a href="schedule.html" class="nav-link">Расписание</a></li>
+          <li><a href="news.html" class="nav-link">Новости</a></li>
+        </ul>
+        <div class="nav-extra">
+          <button type="button" class="theme-btn" aria-label="Сменить тему">🌙</button>
+          <a href="profile.html" class="button">Профиль</a>
+        </div>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="theme-btn" aria-label="Сменить тему">🌙</button>
+        <a href="profile.html" class="button">Профиль</a>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="admin">
+    <div class="container">
+      <h1 class="admin-title">Админ-панель</h1>
+      <p class="admin-text">Страница для администратора, её нет в меню сайта.</p>
+
+      <!-- Блок 1: заявки посетителей -->
+      <section class="admin-block" aria-labelledby="req-title">
+        <div class="admin-block-head">
+          <h2 id="req-title">Заявки на пробное занятие</h2>
+          <button type="button" class="button" id="reload-requests">Обновить</button>
+        </div>
+        <p class="admin-status" id="requests-status">Загрузка…</p>
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">№</th>
+                <th scope="col">Имя</th>
+                <th scope="col">Email</th>
+                <th scope="col">Секция</th>
+                <th scope="col">Дата</th>
+                <th scope="col">Комментарий</th>
+                <th scope="col">Отправлено</th>
+              </tr>
+            </thead>
+            <tbody id="requests-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Блок 2: добавить секцию -->
+      <section class="admin-block" aria-labelledby="add-title">
+        <h2 id="add-title">Добавить секцию</h2>
+        <form id="add-form" class="admin-form" novalidate>
+          <label>Название
+            <input type="text" name="name" required minlength="2" maxlength="100">
+          </label>
+          <label>Категория
+            <select name="category" required>
+              <option value="">— выберите —</option>
+              <option value="water">Вода</option>
+              <option value="combat">Единоборства</option>
+              <option value="fitness">Фитнес</option>
+              <option value="mind">Интеллект</option>
+            </select>
+          </label>
+          <label class="wide">Описание
+            <input type="text" name="desc" required maxlength="200">
+          </label>
+          <label>Место
+            <input type="text" name="place" required maxlength="100">
+          </label>
+          <label>Дни
+            <input type="text" name="days" required placeholder="Пн, Ср" maxlength="50">
+          </label>
+          <label>Время
+            <input type="text" name="time" required placeholder="18:00" maxlength="20">
+          </label>
+          <label>Свободных мест
+            <input type="number" name="free" required min="0" step="1" value="10">
+          </label>
+          <button type="submit" class="button" id="add-submit">Добавить</button>
+        </form>
+        <p class="admin-message" id="add-message" hidden></p>
+      </section>
+
+      <!-- Блок 3: все секции с кнопкой «Удалить» -->
+      <section class="admin-block" aria-labelledby="sports-title">
+        <h2 id="sports-title">Секции на сайте</h2>
+        <p class="admin-status" id="sports-status">Загрузка…</p>
+        <ul class="admin-list" id="sports-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- Футер -->
+  <footer class="footer">
+    <div class="container footer-inner">
+
+      <div class="footer-col">
+        <a href="index.html" class="logo">
+          <span class="logo-mark">N</span>
+          Narxoz SportHub
+        </a>
+        <p class="footer-desc">Спорт, энергия и достижения университетского сообщества Narxoz.</p>
+      </div>
+
+      <nav class="footer-col" aria-label="Навигация в подвале">
+        <h2 class="footer-heading">Навигация</h2>
+        <ul class="footer-links">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="sections.html">Секции</a></li>
+          <li><a href="schedule.html">Расписание</a></li>
+          <li><a href="news.html">Новости</a></li>
+          <li><a href="profile.html">Профиль</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <h2 class="footer-heading">Контакты</h2>
+        <address class="footer-contacts">
+          <p>г. Алматы, ул. Жандосова, 55</p>
+          <p><a href="mailto:sport@narxoz.kz">sport@narxoz.kz</a></p>
+          <p><a href="tel:+77273771888">+7 (727) 377-18-88</a></p>
+        </address>
+      </div>
+
+      <div class="footer-col">
+        <h2 class="footer-heading">Соцсети</h2>
+        <ul class="footer-links">
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">Telegram</a></li>
+          <li><a href="#">YouTube</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; <time datetime="2026">2026</time> Narxoz SportHub. Все права защищены.</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

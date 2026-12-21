@@ -67,6 +67,7 @@ img { display: block; }
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap);
+  box-shadow: var(--card-shadow);
 }
 
 /* Мои секции */

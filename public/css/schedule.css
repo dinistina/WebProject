@@ -41,7 +41,7 @@
   padding: 6px 14px;
   font-size: 0.875rem;
   font-weight: 600;
-  background-color: #E5E7EB;
+  background-color: var(--bg-subtle);
   color: var(--text-body);
   border-radius: 6px;
   transition: background-color 0.2s, color 0.2s;
@@ -59,6 +59,7 @@
   border: 1px solid var(--border-color);
   border-radius: 12px;
   background-color: var(--bg-card);
+  box-shadow: var(--card-shadow);
 }
 
 .schedule-table {
@@ -88,7 +89,7 @@
 }
 
 .schedule-table tbody th {
-  background-color: #F3F4F6;
+  background-color: var(--bg-subtle);
   color: var(--text-heading);
   font-size: 0.875rem;
   white-space: nowrap;
@@ -110,7 +111,7 @@
 /* Информация и правила */
 .info-section {
   padding: 40px 0 64px;
-  background-color: #F3F4F6;
+  background-color: var(--bg-subtle);
   border-top: 1px solid var(--border-color);
 }
 
@@ -132,6 +133,7 @@
   padding: 20px;
   border-radius: 12px;
   border: 1px solid var(--border-color);
+  box-shadow: var(--card-shadow);
 }
 
 .info-card-title {

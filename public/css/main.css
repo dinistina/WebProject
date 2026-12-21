@@ -42,13 +42,16 @@
   gap: 4px;
   width: calc((100% - 12px) / 2);
   padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 12px;
   background-color: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
 }
 
 .stat--active {
-  background-color: var(--bg-card);
-  color: var(--text-heading);
+  background-color: rgba(255, 255, 255, 0.24);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
 }
 
 .stat-number {
@@ -58,7 +61,7 @@
 }
 
 .stat--active .stat-number {
-  color: var(--color-primary);
+  color: #FFFFFF;
 }
 
 .stat-label {
@@ -75,12 +78,12 @@
 }
 
 .hero .button {
-  background-color: var(--bg-card);
-  color: var(--color-primary);
+  background-color: #FFFFFF;
+  color: #B91C1C;
 }
 
 .hero .button:hover {
-  background-color: var(--color-primary-light);
+  background-color: #F3F4F6;
 }
 
 .hero-link {
@@ -175,7 +178,8 @@
   border: 1px solid var(--border-color);
   border-radius: 16px;
   overflow: hidden;
-  transition: box-shadow 0.2s;
+  box-shadow: var(--card-shadow);
+  transition: box-shadow 0.2s, transform 0.2s;
 }
 
 .card:hover {
@@ -598,29 +602,6 @@ button.card-link {
 .trial-form button:disabled {
   opacity: 0.6;
   cursor: wait;
-}
-
-.to-top {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 40;
-  width: 44px;
-  height: 44px;
-  font-size: 1.25rem;
-  color: var(--text-on-dark);
-  background-color: var(--color-primary);
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s;
-}
-
-.to-top.visible {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 /* Поиск с кнопкой очистки */

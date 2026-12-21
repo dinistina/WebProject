@@ -4,24 +4,30 @@
   --color-primary-hover: #A5161F;
   --color-primary-light: #FDECEE;
 
-  --bg-page: #FAFAFA;
+  --bg-page: #F2F4F7;        /* Слегка серый фон — белые карточки больше НЕ теряются */
   --bg-card: #FFFFFF;
+  --bg-subtle: #EAECEF;      /* Для неактивных кнопок, заголовков строк таблицы и блоков */
   --bg-dark: #14161A;
+
+  /* Переменные хедера (меняются вместе с темой!) */
+  --header-bg: #FFFFFF;
+  --header-text: #14161A;
+  --header-border: #E5E7EB;
 
   --text-heading: #14161A;
   --text-body: #3A3F47;
-  --text-secondary: #7A828E;
+  --text-secondary: #6B7280;
   --text-on-dark: #FFFFFF;
 
   --accent-energy: #FFB400;
   --accent-success: #1FA864;
   --accent-info: #2563EB;
 
-  --border-color: #E5E7EB;
+  --border-color: #D8DCE3;
+  --card-shadow: 0 2px 8px rgba(20, 22, 26, 0.06);
 
-  --gradient-hero: linear-gradient(90deg, #D4202C 0%, #14161A 100%);
+  --gradient-hero: linear-gradient(105deg, #B91C1C 0%, #7F1D1D 50%, #14161A 100%);
 }
-
 /* Базовые правила */
 * {
   box-sizing: border-box;
@@ -71,7 +77,9 @@ ul {
   position: sticky;
   top: 0;
   z-index: 50;
-  background-color: var(--bg-dark);
+  background-color: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  transition: background-color 0.2s, border-color 0.2s;
 }
 
 .header-inner {
@@ -87,7 +95,7 @@ ul {
   align-items: center;
   gap: 10px;
   margin-right: auto;
-  color: var(--text-on-dark);
+  color: var(--header-text);
   font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -101,6 +109,7 @@ ul {
   width: 32px;
   height: 32px;
   background-color: var(--color-primary);
+  color: #FFFFFF;
   border-radius: 6px;
   font-size: 1.125rem;
   font-weight: 800;
@@ -123,7 +132,7 @@ ul {
   display: block;
   width: 24px;
   height: 2px;
-  background-color: var(--text-on-dark);
+  background-color: var(--header-text);
   border-radius: 2px;
   transition: transform 0.3s, opacity 0.3s;
 }
@@ -148,8 +157,8 @@ ul {
   left: 0;
   width: 100%;
   padding: 8px 5% 24px;
-  background-color: var(--bg-dark);
-  border-top: 1px solid #2A2D33;
+  background-color: var(--header-bg);
+  border-top: 1px solid var(--header-border);
 }
 
 .burger-checkbox:checked ~ .nav {
@@ -166,9 +175,9 @@ ul {
   padding: 14px 0;
   font-size: 1.125rem;
   font-weight: 600;
-  color: var(--text-on-dark);
-  opacity: 0.7;
-  border-bottom: 1px solid #2A2D33;
+  color: var(--header-text);
+  opacity: 0.75;
+  border-bottom: 1px solid var(--header-border);
   white-space: nowrap;
 }
 
@@ -450,9 +459,10 @@ ul {
 .theme-btn {
   width: 40px;
   height: 40px;
-  border: 1px solid #2A2D33;
+  border: 1px solid var(--header-border);
   border-radius: 8px;
   background-color: transparent;
+  color: var(--header-text);
   font-size: 1.1rem;
   cursor: pointer;
 }
@@ -468,11 +478,55 @@ ul {
 
 /* Тёмная тема: JS добавляет класс dark на body, меняются только переменные */
 body.dark {
+  --color-primary: #EF4444;        /* Яркий красный для отличного контраста на тёмном */
+  --color-primary-hover: #F87171;
+  --color-primary-light: rgba(239, 68, 68, 0.16);
+
   --bg-page: #0F1115;
-  --bg-card: #1B1E24;
-  --text-heading: #F2F3F5;
-  --text-body: #C9CCD2;
-  --text-secondary: #9AA1AB;
-  --border-color: #2A2D33;
-  --color-primary-light: #3A1A1D;
+  --bg-card: #1A1D24;
+  --bg-subtle: #242833;
+
+  /* Хедер в тёмной теме */
+  --header-bg: #14171D;
+  --header-text: #F9FAFB;
+  --header-border: #2A2F3A;
+
+  --text-heading: #F9FAFB;
+  --text-body: #D1D5DB;
+  --text-secondary: #9CA3AF;
+
+  --border-color: #2A2F3A;
+  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* Общая кнопка «Наверх» (управляется из js/common.js) */
+.scroll-top-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: var(--text-on-dark);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.25s, transform 0.25s, background-color 0.2s;
+  z-index: 40;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.scroll-top-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.scroll-top-btn:hover {
+  background-color: var(--color-primary-hover);
 }

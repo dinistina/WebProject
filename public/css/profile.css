@@ -10,7 +10,7 @@
   padding: 32px 20px;
   text-align: center;
   background-color: var(--color-primary-light);
-  border: 1px solid #F6CDD1;
+  border: 1px solid var(--border-color);
   border-radius: 20px;
 }
 
@@ -79,8 +79,8 @@
   width: 100%;
   margin: 24px 0;
   padding: 16px 0;
-  border-top: 1px solid #F6CDD1;
-  border-bottom: 1px solid #F6CDD1;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .profile-stat {
@@ -91,7 +91,7 @@
 }
 
 .profile-stat + .profile-stat {
-  border-left: 1px solid #F6CDD1;
+  border-left: 1px solid var(--border-color);
 }
 
 .profile-stat-number {
@@ -250,7 +250,7 @@
   padding: 4px 10px;
   border: 1px solid var(--accent-success);
   border-radius: 6px;
-  background-color: #E8F7EF;
+  background-color: rgba(31, 168, 100, 0.14);
   color: var(--accent-success);
   font-size: 0.8125rem;
   font-weight: 600;

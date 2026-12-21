@@ -152,6 +152,7 @@ button.category {
   border: 1px solid var(--border-color);
   border-radius: 1rem;
   background: var(--bg-card);
+  box-shadow: var(--card-shadow);
 }
 
 .card-top-line {
@@ -251,6 +252,7 @@ button.category {
   border-left: 0.35rem solid var(--color-primary);
   border-radius: 1rem;
   background: var(--bg-card);
+  box-shadow: var(--card-shadow);
 }
 
 .community-about,

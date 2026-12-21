@@ -1,0 +1,123 @@
+/* admin.css — стили админ-панели (цвета из style.css, mobile-first) */
+.admin {
+  padding: 32px 0 48px;
+}
+.admin-title {
+  color: var(--text-heading);
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+.admin-text {
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+.admin-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  padding: 20px 16px;
+  margin-bottom: 24px;
+}
+.admin-block h2 {
+  color: var(--text-heading);
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+.admin-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.admin-status {
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+.admin-status.error,
+.admin-message.error {
+  color: var(--color-primary);
+}
+.admin-message.ok {
+  color: var(--accent-success);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: var(--text-body);
+}
+.admin-table th,
+.admin-table td {
+  border-bottom: 1px solid var(--border-color);
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.admin-table th {
+  background: var(--bg-subtle);
+  color: var(--text-heading);
+}
+.admin-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.admin-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  color: var(--text-body);
+  font-size: 14px;
+}
+.admin-form input,
+.admin-form select {
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-body);
+  font: inherit;
+}
+.admin-form .invalid {
+  border-color: var(--color-primary);
+}
+.admin-list {
+  list-style: none;
+  padding: 0;
+}
+.admin-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-body);
+}
+.delete-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  font: inherit;
+}
+.delete-btn:hover {
+  background: var(--color-primary-light);
+}
+
+@media (min-width: 768px) {
+  .admin-form label {
+    width: calc(50% - 6px);
+  }
+  .admin-form label.wide {
+    width: 100%;
+  }
+}
