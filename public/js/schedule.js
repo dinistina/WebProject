@@ -12,6 +12,7 @@ function switchScheduleTab(selectedTab) {
   tabButtons.forEach((button) => {
     const isActive = button.dataset.tab === selectedTab;
     button.classList.toggle("filter-btn--active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
   });
 
   if (selectedTab === "weekdays") {
